@@ -1,0 +1,14 @@
+{
+  "name": "vim-prompt",
+  "description": "The vim-prompt mod for Claude Code",
+  "owner": {
+    "name": "ShoutaWATANABE"
+  },
+  "plugins": [
+    {
+      "name": "vim-prompt",
+      "source": "./",
+      "description": "Vim-like modal editing for the Claude Code prompt, synced with your Neovim config"
+    }
+  ]
+}

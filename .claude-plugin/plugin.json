@@ -1,0 +1,32 @@
+{
+  "name": "vim-prompt",
+  "version": "0.1.0",
+  "description": "Vim-like modal editing for the Claude Code prompt, with keymaps, options and colors synced from your Neovim config",
+  "author": {
+    "name": "ShoutaWATANABE",
+    "url": "https://github.com/ShoutaWATANABE"
+  },
+  "homepage": "https://github.com/ShoutaWATANABE/vim-prompt",
+  "repository": "https://github.com/ShoutaWATANABE/vim-prompt",
+  "license": "MIT",
+  "keywords": [
+    "vim",
+    "neovim",
+    "prompt",
+    "keymaps",
+    "mod"
+  ],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "enter": {
+      "type": "string",
+      "title": "Enter key",
+      "description": "submit: Enter sends the prompt. newline: Enter inserts a newline as in Neovim, and your terminal must send another key that submits (see README)",
+      "options": [
+        "submit",
+        "newline"
+      ],
+      "default": "submit"
+    }
+  }
+}
