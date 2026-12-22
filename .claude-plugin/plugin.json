@@ -1,6 +1,6 @@
 {
   "name": "vim-prompt",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Vim-like modal editing for the Claude Code prompt, with keymaps, options and colors synced from your Neovim config",
   "author": {
     "name": "ShoutaWATANABE",

@@ -268,7 +268,7 @@ function typeThrough($: Engine, key: Key): boolean | null {
  * 入力欄の中身が変わったときに呼ぶ。打ってから空に戻したら、覚えている候補を出し直す
  * （入力欄自身が再表示しない場合に備える。入力欄が空になってから出すため、1 拍おく）。
  * 送信やクリアで空になったときは出し直さずに忘れる（送信の直後はまだ応答中になっていないことがある）。
- * 出し直せなかったときも忘れる。候補が見えていないのに Tab / → を入力欄に渡さないため
+ * 出し直せなかったときも忘れる
  */
 function boxChanged($: Engine, text: string, cleared = false): void {
   const wasEmpty = m.boxEmpty
@@ -295,6 +295,20 @@ function idle(): boolean {
 /** INSERT で <C-r> や <C-g> の次のキーを待っているか */
 function insertWaiting(): boolean {
   return Boolean(m.st.insert?.awaitingRegister || m.st.insert?.awaitingCtrlG)
+}
+
+/**
+ * 薄い文字の候補を取るために、Tab / → を入力欄に任せるか。
+ * 入力欄は Ctrl+C で消したあとなどにも、知らせずに候補を出し直す。出ているかを確実には知れないので、
+ * 入力欄が空なら任せる（候補が無くても、欄の文字は変わらない）。出ていると分からないときは、割り当てたマッピングを優先する
+ */
+function takesSuggestion(key: Key): boolean {
+  const s = m.st
+  if ((key !== '<Tab>' && key !== '<Right>') || s.text !== '' || !idle() || insertWaiting()) return false
+  if (m.suggestion !== null) return true
+  if (s.mode !== 'insert' && s.mode !== 'normal') return false
+  const hit = lookup(m.ctx.maps[s.mode === 'insert' ? 'i' : 'n'], [key])
+  return !hit.exact && !hit.longer
 }
 
 /**
@@ -564,7 +578,7 @@ export const register: Register = (on, options) => {
       if (key === '<CR>' && idle() && completesToken()) return next(e)
     }
     // 空の入力欄に出た薄い文字の候補は、Tab（と →）で取る
-    if (m.suggestion !== null && m.st.text === '' && (key === '<Tab>' || key === '<Right>') && idle()) return next(e)
+    if (takesSuggestion(key)) return next(e)
     // 応答中の Esc は中断に使う: NORMAL で何も打ちかけていないとき、または INSERT で入力欄が空のとき
     // （送信のあとは INSERT から始まるので、空なら1回で止められるようにする）
     const emptyInsert = m.st.mode === 'insert' && m.st.text === '' && !insertWaiting()
